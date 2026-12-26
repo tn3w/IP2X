@@ -5,7 +5,9 @@ import csv
 import gzip
 import ipaddress
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
+from http.client import HTTPException
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -22,6 +24,7 @@ ORGANISATIONS = {
 }
 LACNIC = "https://milacnic.lacnic.net/lacnic/geofeeds"
 THREADS = 64
+ATTEMPTS = 5
 TIMEOUT = 25
 LIMIT = 64 << 20
 AGENT = "IP2X geofeed fetcher (+https://github.com/tn3w/IP2X)"
@@ -33,11 +36,23 @@ def get(url: str, limit: int = LIMIT) -> bytes:
         return held.read(limit)
 
 
+def download(url: str) -> bytes:
+    """Registry servers often drop connections, and one lost dump ends the build."""
+    for attempt in range(1, ATTEMPTS):
+        try:
+            return get(url, 2 << 30)
+        except (OSError, HTTPException) as error:
+            print(f"retry {url}: {error}", file=sys.stderr)
+            time.sleep(10 * attempt)
+
+    return get(url, 2 << 30)
+
+
 def cached(directory: Path, rir: str, place: int, url: str) -> Path:
     path = directory / f"{rir.lower()}-{place}.gz"
     if not path.exists():
         print(f"download {url}", file=sys.stderr)
-        path.write_bytes(get(url, 2 << 30))
+        path.write_bytes(download(url))
     return path
 
 
