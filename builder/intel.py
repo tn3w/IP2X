@@ -5,6 +5,7 @@ import gzip
 import io
 import ipaddress
 import json
+import os
 import re
 import socket
 import sys
@@ -58,7 +59,9 @@ def opened(data: bytes) -> str:
 def fetched(urls) -> dict[str, str]:
     def one(url: str) -> str | None:
         try:
-            return opened(feeds.get(url))
+            # The log only shows the name of the key, because it prints the original url.
+            key = os.environ.get("ABUSE_CH_KEY", "").strip()
+            return opened(feeds.get(url.replace("{ABUSE_CH_KEY}", key)))
         except Exception as error:
             print(f"missed {url}: {error}", file=sys.stderr)
             return None
