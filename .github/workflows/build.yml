@@ -55,6 +55,28 @@ jobs:
           python -m builder.build proxy --views views
           python ip2x.py --db proxy.ip2x 1.0.19.98
 
+      - name: Download the AFRINIC registry
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # AFRINIC often drops connections from GitHub, so every release keeps a copy
+          # for the next build, without the contact details of people.
+          mkdir -p .cache/rir-bulk
+          if curl -fsSL --retry 4 --retry-all-errors --connect-timeout 25 -o raw.gz \
+              https://ftp.afrinic.net/pub/dbase/afrinic.db.gz && gzip -t raw.gz; then
+            zcat raw.gz | awk -F: '
+              !NF { split("", seen); print; next }
+              $1 ~ /^(inetnum|inet6num|netname|org|descr|country|status|organisation)$/ ||
+              $1 ~ /^(org-name|route|route6|origin|mnt-by|source|geofeed)$/ {
+                if (!seen[$1]++) print
+              }
+              /^remarks:.*[Gg][Ee][Oo][Ff][Ee][Ee][Dd]/' | cat -s | gzip > afrinic.db.gz
+          else
+            echo "::warning::AFRINIC is unreachable, reusing the copy of the last release"
+            gh release download --pattern afrinic.db.gz
+          fi
+          cp afrinic.db.gz .cache/rir-bulk/afrinic-0.gz
+
       - name: Build geofeed.ip2x
         run: |
           python -m builder.feeds
@@ -84,7 +106,7 @@ jobs:
           gh release create "$TAG" \
             geo.ip2x proxy.ip2x geofeed.ip2x whois.ip2x \
             bots.ip2x proxies.ip2x vpn.ip2x malware.ip2x cloud.ip2x tor.ip2x \
-            resolvers.ip2x irr.ip2x \
+            resolvers.ip2x irr.ip2x afrinic.db.gz \
             views/proxy_pub.netset \
             views/usage.buckets views/threat.buckets \
             views/isp.tsv views/domain.tsv views/asn.tsv views/as_name.tsv \
