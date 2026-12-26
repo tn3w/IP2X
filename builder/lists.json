@@ -181,6 +181,12 @@
             "regex": "\"(?P<ip>(?:[0-9]{1,3}\\.){3}[0-9]{1,3})\""
         },
         {
+            "bot": "WebPageTest",
+            "kind": "monitoring",
+            "url": "https://docs.catchpoint.com/wpt/docs/webpagetest-ip-addresses-to-allow.md",
+            "regex": "(?<![0-9.])(?P<ip>(?:[0-9]{1,3}\\.){3}[0-9]{1,3})(?![0-9.])"
+        },
+        {
             "bot": "Datadog Synthetics",
             "kind": "monitoring",
             "url": "https://ip-ranges.datadoghq.com/",
@@ -372,7 +378,7 @@
         {
             "source": "ThreatFox",
             "days": 90,
-            "url": "https://threatfox.abuse.ch/export/csv/full/",
+            "url": "https://threatfox-api.abuse.ch/v2/files/exports/{ABUSE_CH_KEY}/full.csv.zip",
             "regex": "^\"(?P<first_seen>[0-9-]+)[^\"]*\", \"\\d+\", \"(?P<ip>[0-9.]+):\\d+\", \"ip:port\", \"(?P<threat>\\w+)\", \"[^\"]*\", \"[^\"]*\", \"(?P<family>[^\"]*)\""
         },
         {
@@ -383,7 +389,7 @@
         },
         {
             "source": "URLhaus",
-            "url": "https://urlhaus.abuse.ch/downloads/csv_online/",
+            "url": "https://urlhaus-api.abuse.ch/v2/files/exports/{ABUSE_CH_KEY}/online.csv",
             "regex": "^\"\\d+\",\"(?P<first_seen>[0-9-]+)[^\"]*\",\"https?://(?P<ip>[0-9.]+)[:/][^\"]*\",\"online\",\"[^\"]*\",\"(?P<threat>\\w+)\",\"(?P<family>[^\"]*)\""
         },
         {
@@ -444,7 +450,7 @@
         {
             "source": "Phishing.Database",
             "threat": "phishing",
-            "url": "https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-IPs-ACTIVE.txt",
+            "url": "https://phish.co.za/latest/phishing-IPs-ACTIVE.txt",
             "regex": "^(?P<ip>[0-9a-fA-F:.]+(?:/\\d+)?)"
         },
         {

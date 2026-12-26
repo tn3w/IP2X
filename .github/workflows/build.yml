@@ -89,6 +89,8 @@ jobs:
           python ip2x.py --db whois.ip2x 88.198.1.1 2a01:4f8::1
 
       - name: Build the list, cloud, Tor, resolver and IRR databases
+        env:
+          ABUSE_CH_KEY: ${{ secrets.ABUSE_CH_KEY }}
         run: |
           for table in bots proxies vpn malware cloud tor resolvers irr; do
             python -m builder.build "$table"
